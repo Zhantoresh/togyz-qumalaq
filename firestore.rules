@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// Security rules for Togyz Qumalaq Online.
+// Paste this file into Firebase Console → Firestore Database → Rules → Publish
+// (or deploy with the Firebase CLI: firebase deploy --only firestore:rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validNickname(name) {
+      return name is string && name.size() >= 2 && name.size() <= 24;
+    }
+
+    // ---------- player profiles (public: the leaderboard reads them) ----------
+    match /users/{uid} {
+      allow read: if true;
+
+      // a new profile always starts at 1200 with no games
+      allow create: if isOwner(uid)
+        && validNickname(request.resource.data.nickname)
+        && request.resource.data.rating == 1200
+        && request.resource.data.games == 0
+        && request.resource.data.wins == 0
+        && request.resource.data.losses == 0
+        && request.resource.data.draws == 0;
+
+      // only the owner; at most one finished game per write and a realistic rating step (Elo K = 32)
+      allow update: if isOwner(uid)
+        && validNickname(request.resource.data.nickname)
+        && request.resource.data.rating is int
+        && request.resource.data.games >= resource.data.games
+        && request.resource.data.games <= resource.data.games + 1
+        && math.abs(request.resource.data.rating - resource.data.rating) <= 32
+        && request.resource.data.achievements is list;
+
+      allow delete: if false;
+
+      // personal game history: private, append-only
+      match /games/{gameId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && request.resource.data.result in ["win", "loss", "draw"];
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------- online rooms ----------
+    match /rooms/{code} {
+      allow read: if signedIn();
+
+      // the creator is the only player, the game has not started
+      allow create: if signedIn()
+        && code.size() == 5
+        && request.resource.data.playerUids == [request.auth.uid]
+        && request.resource.data.status == "waiting"
+        && request.resource.data.moves.size() == 0;
+
+      // players of the room may update it (moves, resign, rematch, presence);
+      // a second player may join a waiting room with one player
+      allow update: if signedIn()
+        && (
+          request.auth.uid in resource.data.playerUids
+          || (
+            resource.data.status == "waiting"
+            && resource.data.playerUids.size() == 1
+            && request.resource.data.playerUids == [resource.data.playerUids[0], request.auth.uid]
+          )
+        )
+        && request.resource.data.playerUids.size() <= 2
+        // one move at a time, or a new round (rematch) that starts from zero
+        && (
+          request.resource.data.moves.size() == resource.data.moves.size()
+          || request.resource.data.moves.size() == resource.data.moves.size() + 1
+          || request.resource.data.moves.size() == 0
+        );
+
+      allow delete: if false;
+    }
+  }
+}
