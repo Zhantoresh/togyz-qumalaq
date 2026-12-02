@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a8743f"/><stop offset="0.5" stop-color="#8a5a2b"/><stop offset="1" stop-color="#5e3a1c"/>
+    </linearGradient>
+    <radialGradient id="well" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#5b3618"/><stop offset="1" stop-color="#2e1a0b"/>
+    </radialGradient>
+    <radialGradient id="stone" cx="0.32" cy="0.28" r="0.75">
+      <stop offset="0" stop-color="#fffdf8"/><stop offset="0.3" stop-color="#efe4cf"/><stop offset="0.75" stop-color="#c7b08a"/><stop offset="1" stop-color="#8f7a57"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#wood)"/>
+  <rect x="22" y="22" width="468" height="468" rx="94" fill="none" stroke="#e0ad45" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round" opacity="0.7"/>
+  <path d="M256 236 V170 C256 126 206 108 184 140 C162 172 204 200 224 172 C234 158 222 146 210 154 M256 170 C256 126 306 108 328 140 C350 172 308 200 288 172 C278 158 290 146 302 154 M256 170 C236 152 228 124 256 82 C284 124 276 152 256 170"
+        fill="none" stroke="#f0c46a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="256" cy="350" rx="150" ry="92" fill="url(#well)"/>
+  <ellipse cx="256" cy="350" rx="150" ry="92" fill="none" stroke="#c99a5a" stroke-width="5" opacity="0.6"/>
+  <g>
+    <circle cx="208" cy="330" r="26" fill="url(#stone)"/><circle cx="262" cy="318" r="26" fill="url(#stone)"/><circle cx="312" cy="338" r="26" fill="url(#stone)"/>
+    <circle cx="232" cy="376" r="26" fill="url(#stone)"/><circle cx="286" cy="380" r="26" fill="url(#stone)"/>
+  </g>
+</svg>
