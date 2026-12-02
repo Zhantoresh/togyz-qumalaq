@@ -1,0 +1,496 @@
+/* ---------- the board ----------
+   Wide: 9 columns × 3 rows (opponent holes, qazans, your holes).
+   Phones (< 720px): 3 columns × 9 rows (opponent holes, qazans, your holes) — easier to tap.
+   Each pit gets both positions as CSS variables (Board.jsx); the layout picks one. */
+.board {
+  --wood-1: #8a5a2b;
+  --wood-2: #6b4120;
+  --wood-3: #a8743f;
+  --well-1: #3a220f;
+  --well-2: #5b3618;
+  --rim: #c99a5a;
+  --pit-ink: #fbeed5;
+  --pit-soft: rgba(251, 238, 213, 0.7);
+  --glow: #ffd36b;
+  --qazan-1: #4a2a12;
+  --qazan-2: #6e4320;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  gap: clamp(6px, 1.1vw, 12px);
+  padding: clamp(12px, 2vw, 22px);
+  border-radius: 26px;
+  background:
+    repeating-linear-gradient(97deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(83deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 13px),
+    linear-gradient(160deg, var(--wood-3), var(--wood-1) 45%, var(--wood-2));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.35),
+    0 18px 40px rgba(60, 30, 5, 0.35);
+  border: 3px solid var(--rim);
+  color: var(--pit-ink);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* gold ornament band painted on the rim */
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 21px;
+  border: 1px dashed rgba(255, 214, 140, 0.35);
+  pointer-events: none;
+}
+
+.board--felt {
+  --wood-1: #5e3a1c;
+  --wood-2: #45290f;
+  --wood-3: #7a4c26;
+  --well-1: #0c2e22;
+  --well-2: #1a4d39;
+  --rim: #b98a4c;
+  --qazan-1: #0e3326;
+  --qazan-2: #1d5a43;
+}
+
+.board--felt .board__qazans,
+.board--felt {
+  background-color: #1f5640;
+}
+
+.board--felt {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.5px) 0 0 / 7px 7px,
+    linear-gradient(160deg, #2b6b51, #1d4d39 60%, #163d2e);
+}
+
+.board--steppe {
+  --wood-1: #1b2740;
+  --wood-2: #111a2e;
+  --wood-3: #26365a;
+  --well-1: #060b16;
+  --well-2: #18233c;
+  --rim: #d4a548;
+  --glow: #ffe08a;
+  --qazan-1: #070d1a;
+  --qazan-2: #1a2744;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(255, 233, 170, 0.9) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 12%, rgba(255, 233, 170, 0.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 55% 85%, rgba(255, 233, 170, 0.7) 0 1px, transparent 2px),
+    radial-gradient(circle at 90% 70%, rgba(255, 233, 170, 0.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 30% 60%, rgba(255, 233, 170, 0.6) 0 1px, transparent 2px),
+    linear-gradient(165deg, #283a63, #141f38 55%, #0c1427);
+}
+
+/* ---------- pits ---------- */
+.pit {
+  grid-row: var(--h-row);
+  grid-column: var(--h-col);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 2px 6px;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  transition: transform 0.15s ease;
+}
+
+.pit--top {
+  flex-direction: column-reverse;
+}
+
+button.pit:not(:disabled) {
+  cursor: pointer;
+}
+
+.pit__number {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  color: var(--pit-soft);
+  line-height: 1;
+}
+
+.pit__well {
+  position: relative;
+  width: 100%;
+  max-width: 78px;
+  aspect-ratio: 1 / 1.25;
+  border-radius: 50% / 42%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.08), transparent 60%),
+    radial-gradient(ellipse at 50% 60%, var(--well-2), var(--well-1) 75%);
+  box-shadow:
+    inset 0 6px 12px rgba(0, 0, 0, 0.65),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.pit__count {
+  min-width: 2.2em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.pit--side0 .pit__count {
+  box-shadow: inset 0 -2px 0 var(--side0);
+}
+
+.pit--side1 .pit__count {
+  box-shadow: inset 0 -2px 0 var(--side1);
+}
+
+/* playable holes glow softly on your turn */
+.pit--playable .pit__well {
+  box-shadow:
+    inset 0 6px 12px rgba(0, 0, 0, 0.6),
+    0 0 0 2px var(--glow),
+    0 0 18px rgba(255, 211, 107, 0.55);
+  animation: breathe 2.2s ease-in-out infinite;
+}
+
+.pit--playable:hover .pit__well,
+.pit--playable:focus-visible .pit__well {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow:
+    inset 0 6px 12px rgba(0, 0, 0, 0.6),
+    0 0 0 3px var(--glow),
+    0 0 26px rgba(255, 211, 107, 0.8);
+}
+
+button.pit:focus-visible {
+  outline: 3px solid var(--glow);
+  outline-offset: 2px;
+}
+
+@keyframes breathe {
+  50% {
+    box-shadow:
+      inset 0 6px 12px rgba(0, 0, 0, 0.6),
+      0 0 0 2px var(--glow),
+      0 0 8px rgba(255, 211, 107, 0.3);
+  }
+}
+
+/* sowing animation steps */
+.pit--pick .pit__well {
+  transform: scale(0.92);
+  box-shadow: inset 0 8px 16px rgba(0, 0, 0, 0.8), 0 0 0 3px #fff;
+}
+
+.pit--drop .pit__well,
+.pit--tuzdyk-drop .pit__well {
+  animation: drop 0.18s ease-out;
+  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+@keyframes drop {
+  40% {
+    transform: scale(1.08);
+  }
+}
+
+.pit--capture .pit__well {
+  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.6), 0 0 0 3px #ff8a6b, 0 0 26px #ff6b4a;
+  animation: shake 0.35s ease-in-out;
+}
+
+.pit--captured .pit__well {
+  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.6), 0 0 0 3px #ff8a6b;
+}
+
+@keyframes shake {
+  25% {
+    transform: rotate(-4deg) scale(1.06);
+  }
+  75% {
+    transform: rotate(4deg) scale(1.06);
+  }
+}
+
+.pit--tuzdyk .pit__well {
+  background: radial-gradient(circle, rgba(255, 211, 107, 0.35), var(--well-1) 70%);
+}
+
+.pit--tuzdyk0 .pit__well {
+  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.5), 0 0 0 3px var(--side0);
+}
+
+.pit--tuzdyk1 .pit__well {
+  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.5), 0 0 0 3px var(--side1);
+}
+
+.pit__tuzdyk-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  color: var(--glow);
+  text-shadow: 0 0 12px rgba(255, 211, 107, 0.8);
+  animation: tuzdyk-spin 6s linear infinite;
+}
+
+@keyframes tuzdyk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pit--last .pit__well {
+  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+
+.pit--last-from .pit__number {
+  color: var(--glow);
+}
+
+.pit--highlight .pit__well {
+  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.6), 0 0 0 3px #8fc3ff, 0 0 20px rgba(143, 195, 255, 0.7);
+}
+
+.pit__hand {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  z-index: 2;
+  min-width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: #3a220f;
+  font-weight: 800;
+  font-size: 0.8rem;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  animation: drop 0.18s ease-out;
+}
+
+/* ---------- stones ---------- */
+.stone {
+  position: absolute;
+  width: 15%;
+  aspect-ratio: 1;
+  margin: -7.5% 0 0 -7.5%;
+  border-radius: 48% 52% 46% 54%;
+  background: radial-gradient(circle at 32% 28%, #fffdf8 0 14%, #efe4cf 34%, #c7b08a 72%, #8f7a57 100%);
+  box-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.55);
+  transform: rotate(var(--stone-rotate));
+}
+
+.board--steppe .stone {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0 14%, #f7e6b8 34%, #d9b25f 72%, #9b7428 100%);
+}
+
+/* ---------- qazans ---------- */
+.board__qazans {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(8px, 1.4vw, 16px);
+  margin: 6px 0;
+}
+
+.qazan {
+  position: relative;
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, var(--qazan-2), var(--qazan-1) 80%);
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.qazan--turn {
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(255, 211, 107, 0.55);
+}
+
+.qazan__name {
+  position: relative;
+  z-index: 1;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--pit-soft);
+}
+
+.qazan--side0 .qazan__name {
+  border-bottom: 2px solid var(--side0);
+}
+
+.qazan--side1 .qazan__name {
+  border-bottom: 2px solid var(--side1);
+}
+
+.qazan__stones {
+  position: absolute;
+  inset: 8px 70px 8px 40%;
+}
+
+.qazan__stones .stone {
+  width: 9px;
+  margin: -4.5px 0 0 -4.5px;
+}
+
+.qazan__count {
+  position: relative;
+  z-index: 1;
+  margin-left: auto;
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--glow);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- compact board (start page demo) ---------- */
+.board--compact {
+  gap: 6px;
+  padding: 12px;
+}
+
+.board--compact .pit__number {
+  display: none;
+}
+
+.board--compact .pit__count {
+  font-size: 0.7rem;
+}
+
+.board--compact .qazan {
+  min-height: 52px;
+}
+
+.board--compact .qazan__name {
+  display: none;
+}
+
+/* ---------- phones: vertical board ---------- */
+@media (max-width: 719px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) minmax(70px, 0.85fr) minmax(0, 1fr);
+    grid-template-rows: repeat(9, auto);
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 12px 10px;
+    gap: 6px 8px;
+  }
+
+  .pit,
+  .pit--top {
+    grid-row: var(--v-row);
+    grid-column: var(--v-col);
+    flex-direction: row;
+    justify-content: center;
+    gap: 6px;
+    padding: 2px;
+  }
+
+  .pit--top {
+    flex-direction: row-reverse;
+  }
+
+  .pit__number {
+    width: 1em;
+    text-align: center;
+  }
+
+  .pit__well {
+    width: 52px;
+    max-width: none;
+    aspect-ratio: 1.15 / 1;
+    border-radius: 46% / 50%;
+    flex: none;
+  }
+
+  .pit__count {
+    min-width: 2em;
+    padding: 1px 5px;
+  }
+
+  .pit__hand {
+    top: -4px;
+    right: auto;
+    left: 50%;
+  }
+
+  .board__qazans {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    margin: 0;
+  }
+
+  .qazan {
+    min-height: 0;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px 6px;
+    border-radius: 999px / 70px;
+  }
+
+  .qazan--bottom {
+    flex-direction: column-reverse;
+  }
+
+  .qazan__name {
+    max-width: 100%;
+    font-size: 0.7rem;
+  }
+
+  .qazan__stones {
+    inset: 34px 10px;
+  }
+
+  .qazan__count {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .board--compact .pit__well {
+    width: 38px;
+  }
+}
+
+@media (max-width: 360px) {
+  .pit__well {
+    width: 44px;
+  }
+
+  .board {
+    padding: 10px 6px;
+    gap: 5px 5px;
+  }
+}
